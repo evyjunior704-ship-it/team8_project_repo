@@ -1,0 +1,18 @@
+{
+    "target_directories": [
+        "./test_dir"
+    ],
+    "excluded_directories": [
+        ".git",
+        "__pycache__",
+        ".venv"
+    ],
+    "excluded_files": [
+        "baseline.json"
+    ],
+    "excluded_extensions": [
+        ".tmp",
+        ".swp",
+        ".log"
+    ]
+}
