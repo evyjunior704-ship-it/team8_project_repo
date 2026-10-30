@@ -1,0 +1,3 @@
+username=demo_user
+balance=1000
+role=user
