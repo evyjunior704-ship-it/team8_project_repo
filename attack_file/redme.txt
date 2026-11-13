@@ -1,0 +1,35 @@
+# File Integrity Attack Simulator
+
+A Python tool for testing File Integrity Monitoring (FIM) using local demo files. It uses the current user's permissions and does not bypass access controls.
+
+## Usage
+
+Run `python attack_demo.py` and enter a menu option.
+
+## Features
+
+0. Reset: Restores the original test file and removes generated demo files.
+
+1. Modify balance: Changes the balance from 1000 to 9000 without changing file size.
+
+2. Append record: Adds a fake transaction to the file.
+
+3. Clear content: Removes all content while keeping the file.
+
+4. Delete file: Deletes the target file.
+
+5. Rename file: Renames the target file without changing its content.
+
+6. Create file: Creates a harmless file to simulate an unexpected addition.
+
+7. Toggle read-only: Enables or disables the Windows read-only attribute. Does not modify account ACL permissions.
+
+8. Change timestamp: Moves the last-modified time back one day without changing content.
+
+9. Tamper and restore timestamp: Changes the balance while preserving file size and restoring the original last-modified time.
+
+10. Copy data: Copies the content to another local demo file. No network transfer occurs.
+
+11. Show status: Displays file content, size, last-modified time, SHA-256, and the Windows read-only attribute.
+
+Q. Quit: Exits without resetting the files.
