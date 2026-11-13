@@ -1,8 +1,8 @@
 import os
 import json
 
-from exclusions import load_config, should_skip_directory, should_skip_file
-from hasher import get_file_record
+from scanner.exclusions import load_config, should_skip_directory, should_skip_file
+from scanner.hasher import get_file_record
 
 
 

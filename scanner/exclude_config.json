@@ -1,6 +1,6 @@
 {
     "target_directories": [
-        "./test_dir"
+        "team8_project_repo/attack_file"
     ],
     "excluded_directories": [
         ".git",
@@ -8,11 +8,16 @@
         ".venv"
     ],
     "excluded_files": [
-        "baseline.json"
+        "baseline.json",
+        "baseline.db",
+        "fim.db"
     ],
     "excluded_extensions": [
         ".tmp",
         ".swp",
-        ".log"
+        ".log",
+        ".db",
+        "-wal",
+        "-journal"
     ]
 }

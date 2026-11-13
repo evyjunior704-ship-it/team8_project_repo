@@ -1,6 +1,6 @@
 import hashlib
 import os
-
+from datetime import datetime 
 
 chunk_size = 65536
 
@@ -22,11 +22,12 @@ def get_file_record(file):
         print(f"{file}: Unable to access")
         return None
     
+    readable_mtime = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S")
     
     return {
             "hash":hash_value,
             "size_bytes": stat.st_size,
-            "last_modified":stat.st_mtime,
+            "last_modified":readable_mtime,
             "permissions":oct(stat.st_mode & 0o777)
             }
 
