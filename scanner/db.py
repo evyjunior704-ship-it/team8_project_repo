@@ -50,3 +50,15 @@ def load_baseline_from_db(db_path):
 
     connection.close()
     return baseline 
+
+def save_alert(db_path, timestamp, risk, event, filepath):
+    connection = sqlite3.connect(db_path)
+    cursor = connection.cursor()
+    
+    cursor.execute("""CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, 
+             timestamp TEXT, risk TEXT, event TEXT, filepath TEXT) """)
+    
+    cursor.execute("""INSERT INTO alerts (timestamp, risk, event, filepath) VALUES (?, ?, ?, ?) """, (timestamp, risk, event, filepath))
+    
+    connection.commit()
+    connection.close()
