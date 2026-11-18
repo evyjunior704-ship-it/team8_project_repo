@@ -14,7 +14,7 @@ DEFAUL_DB_PATH = BASEDIR/"fim.db"
 
 from scanner.exclusions import load_config
 from scanner.scanner import scan_directories
-from scanner.db import init_db, save_baseline_to_db, load_baseline_from_db
+from scanner.db import init_db, save_baseline_to_db, load_baseline_from_db, save_alert
 from Compare import compare_scans, format_changes
 
 def initialize_baseline(config,db_path: str):
@@ -48,14 +48,37 @@ def run_realtime_monitor(config, db_path: str, interval:int = 5):
             changes = compare_scans(baseline,current_scan)
             if changes:
                 timestamp = datetime.now().strftime("%Y-%m-%d %H-%M:%S")
-                print(f"\n[ALERT - {timestamp} Intergrity Violation Detected!]")
-
-                print(format_changes(changes))
+                print(f"\n[ALERT - {timestamp} Integrity Violation Detected!]")
+                
+                for change in changes:
+                   risk = "MODERATE"
+                   event = change["kind"]
+                   filepath = change["path"]
+                   
+                   if event == "DELETED":
+                       risk = "HIGH"
+                   elif event == "MODIFIED":
+                       risk = "HIGH"
+                   elif event == "ADDED":
+                       risk = "LOW"
+                   
+                   
+                   print("\n========== SECURITY ALERT ==========")
+                   print(f"Timestamp: {timestamp}")
+                   print(f"Risk Level: {risk}")
+                   print(f"EVENT: {event}")
+                   print(f"File: {filepath}")
+                   
+                   save_alert(db_path, timestamp, risk, event, filepath)
+                   
+                   print("=================================")
+                
+                
     except KeyboardInterrupt: 
         print("\n[*] Monitoring stopped.")
 
 def main(): 
-    parser = argparse.ArgumentParser(description="Team 8 - File Intergrity Monitoring System")
+    parser = argparse.ArgumentParser(description="Team 8 - File Integrity Monitoring System")
     parser.add_argument("--init-baseline",action="store_true",help="Force (re)scan and overwrite baseline in database")
 
     parser.add_argument("--interval",type=int,default=5,help="Scanning interval in seconds(default: 5)")
