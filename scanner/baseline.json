@@ -1,0 +1,20 @@
+{
+    "C:\\Users\\evyju\\OneDrive\\Documents\\FA2026\\CS2413-FA(Intro to Information Sec)\\Project\\team8_project_repo\\scanner\\test_dir\\app.py": {
+        "hash": "f97d25a0cb2de73f40c0779f9345f33bf875b3d466aa1bdd620614a9118cbd1d",
+        "size_bytes": 29,
+        "last_modified": 1791819869.412391,
+        "permissions": "0o666"
+    },
+    "C:\\Users\\evyju\\OneDrive\\Documents\\FA2026\\CS2413-FA(Intro to Information Sec)\\Project\\team8_project_repo\\scanner\\test_dir\\README.txt": {
+        "hash": "e18c75379229ae1219133044b835674d4cc0063026e2ee4d867a5184cf629daa",
+        "size_bytes": 54,
+        "last_modified": 1791819875.2444172,
+        "permissions": "0o666"
+    },
+    "C:\\Users\\evyju\\OneDrive\\Documents\\FA2026\\CS2413-FA(Intro to Information Sec)\\Project\\team8_project_repo\\scanner\\test_dir\\subfolder\\nested_config.ini": {
+        "hash": "f6359bae2384e4c6b5714879ce568a8d1ebd15582cd17a67d873d7be3dd99871",
+        "size_bytes": 23,
+        "last_modified": 1791819883.692337,
+        "permissions": "0o666"
+    }
+}

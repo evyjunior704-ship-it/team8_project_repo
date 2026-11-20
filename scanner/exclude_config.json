@@ -1,6 +1,6 @@
 {
     "target_directories": [
-        "./test_dir"
+        "../attack"
     ],
     "excluded_directories": [
         ".git",
@@ -8,11 +8,15 @@
         ".venv"
     ],
     "excluded_files": [
-        "baseline.json"
+        "baseline.json",
+        "baseline.db"
     ],
     "excluded_extensions": [
         ".tmp",
         ".swp",
-        ".log"
+        ".log",
+        ".db",
+        "-wal",
+        "-journal"
     ]
 }

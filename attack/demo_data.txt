@@ -1,3 +1,5 @@
 username=demo_user
 balance=1000
 role=user
+
+transaction=FAKE_TRANSFER,amount=5000

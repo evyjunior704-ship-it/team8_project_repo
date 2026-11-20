@@ -3,7 +3,7 @@ import json
 
 from exclusions import load_config, should_skip_directory, should_skip_file
 from hasher import get_file_record
-
+from db import init_db, save_baseline_to_db
 
 
 #Scans directories and subdirectories and records a file's information in JSON format
@@ -33,8 +33,12 @@ def save_results(results,output_file):
 
 
 if __name__ == "__main__":
+    db_file = "baseline.db"
+    init_db(db_file)
+    
     config = load_config("exclude_config.json")
     results = scan_directories(config)
-    save_results(results,"baseline.json")
+
+    save_baseline_to_db(results,db_file)
 
 
