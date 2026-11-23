@@ -89,14 +89,13 @@ team8_project_repo/
 │   ├── exclusions.py          # Config loading and skip rules
 │   ├── db.py                  # SQLite baseline and alert storage
 │   └── exclude_config.json    # Targets and exclusions
-├── attack_file/
-│   ├── attack_demo.py         # Interactive attack simulator
-│   └── demo_data.txt          # Sample "sensitive" file being protected
-└── experiments/               # (any subfolder one level below the repo root)
+└── attack_file/
+    ├── attack_demo.py         # Interactive attack simulator
+    ├── demo_data.txt          # Sample "sensitive" file being protected
     └── run_experiments.py     # Automated detection test harness
 ```
 
-> `run_experiments.py` locates the repo as `Path(__file__).parent.parent`, so it must sit in a folder exactly one level below the folder containing `main.py`.
+> `run_experiments.py` finds the repo as `Path(__file__).parent.parent`, so it must stay inside `attack_file/`, one level below the folder containing `main.py`.
 
 ---
 
@@ -130,7 +129,7 @@ All settings live in `scanner/exclude_config.json`:
 | `excluded_files` | Exact file **names** to ignore anywhere in the tree. |
 | `excluded_extensions` | Any file whose name **ends with** one of these strings is ignored. Because it's a suffix match, it also catches SQLite side files such as `fim.db-wal` and `fim.db-journal`. |
 
-> **Important – relative paths:** relative entries in `target_directories` are resolved against the **current working directory**, not the repo. With the default value, run the monitor from the folder *containing* `team8_project_repo/`. If a target folder doesn't exist, `os.walk` silently returns nothing and you'll get an empty baseline with no error. Use absolute paths to avoid this.
+> **Important – relative paths:** relative entries in `target_directories` are resolved against the **current working directory**, not the repo. Because the commands in [Usage](#usage) are run **inside** `team8_project_repo/`, the target should be written relative to that folder, i.e. `"attack_file"` rather than `"team8_project_repo/attack_file"`. If a target folder doesn't exist, `os.walk` silently returns nothing and you'll get an empty baseline with no error. Use absolute paths to avoid this.
 
 The config path itself is fixed at `scanner/exclude_config.json` relative to `main.py`. If it is missing, the program prints an error and exits with code 1.
 
@@ -138,18 +137,22 @@ The config path itself is fixed at `scanner/exclude_config.json` relative to `ma
 
 ## Usage
 
-Run these from the directory **above** `team8_project_repo/` when using the default config.
+Run all commands **inside the `team8_project_repo` folder**:
+
+```bash
+cd team8_project_repo
+```
 
 ### Start monitoring (creates a baseline automatically if none exists)
 
 ```bash
-python team8_project_repo/main.py
+python main.py
 ```
 
 ### Force a fresh baseline (then exit)
 
 ```bash
-python team8_project_repo/main.py --init-baseline
+python main.py --init-baseline
 ```
 
 Use this after making intentional, legitimate changes to the monitored files.
@@ -157,14 +160,19 @@ Use this after making intentional, legitimate changes to the monitored files.
 ### Change the scan interval
 
 ```bash
-python team8_project_repo/main.py --interval 2
+python main.py --interval 2
 ```
 
-### Use a different database file
+### Test all the files automatically
+
+Another way to test the whole system is to go to the `attack_file` folder from inside `team8_project_repo` and run the experiments script:
 
 ```bash
-python team8_project_repo/main.py --db /path/to/custom.db
+cd attack_file
+python run_experiments.py
 ```
+
+This runs all 11 attack scenarios automatically and reports which ones the FIM detected. See [Automated experiments](#automated-experiments) for details.
 
 ### Command-line options
 
@@ -172,7 +180,6 @@ python team8_project_repo/main.py --db /path/to/custom.db
 |---|---|---|
 | `--init-baseline` | off | Rescan and write the baseline to the database, then exit. |
 | `--interval N` | `5` | Seconds between scans in monitoring mode. |
-| `--db PATH` | `<repo>/fim.db` | SQLite database location. |
 
 Press **Ctrl+C** to stop monitoring.
 
@@ -205,7 +212,7 @@ Every alert is also stored in the `alerts` table of the database.
 
 ## Database schema
 
-The database is a single SQLite file (default `fim.db`).
+The database is a single SQLite file, `fim.db`, created in the repo folder.
 
 ### `baseline`
 
@@ -231,7 +238,7 @@ The database is a single SQLite file (default `fim.db`).
 Inspect it with:
 
 ```bash
-sqlite3 team8_project_repo/fim.db "SELECT * FROM alerts ORDER BY id DESC LIMIT 20;"
+sqlite3 fim.db "SELECT * FROM alerts ORDER BY id DESC LIMIT 20;"
 ```
 
 ---
@@ -241,11 +248,13 @@ sqlite3 team8_project_repo/fim.db "SELECT * FROM alerts ORDER BY id DESC LIMIT 2
 `attack_file/attack_demo.py` is an interactive menu that performs harmless tampering on `demo_data.txt` (and a few named demo files in the same folder) so you can watch the monitor react live. It only touches its own demo files and bypasses no privileges.
 
 ```bash
-# Terminal 1 – start the monitor
-python team8_project_repo/main.py --interval 2
+# Terminal 1 – start the monitor (inside team8_project_repo)
+cd team8_project_repo
+python main.py --interval 2
 
-# Terminal 2 – run the simulator
-python team8_project_repo/attack_file/attack_demo.py
+# Terminal 2 – run the simulator (inside team8_project_repo)
+cd team8_project_repo
+python attack_file/attack_demo.py
 ```
 
 | # | Action | What it simulates | Expected FIM result |
@@ -279,11 +288,11 @@ Option 9 is the key demonstration: a monitor that relies on timestamps would mis
 5. marks the case PASS if the reported changes exactly match the expected ones.
 
 ```bash
-cd team8_project_repo
-python experiments/run_experiments.py
+cd team8_project_repo/attack_file
+python run_experiments.py
 ```
 
-Results are printed as a table and saved in full (including the FIM's raw output) to `fim_results_<random>.json` in the current directory. The exit code is `0` only if every case passes.
+Results are printed as a table and saved in full (including the FIM's raw output) to `fim_results_<random>.json` in the current directory (`attack_file/`). The exit code is `0` only if every case passes.
 
 > **Required change before running.** The harness parses the compact report produced by `Compare.format_changes()` (lines such as `MODIFIED  /path/file` and `1 change(s): 1 modified`). `main.py` imports that function but does not currently print it, so 9 of the 11 cases fail with *"FIM started an alert but did not finish printing it."* Add one line in `run_realtime_monitor`, directly after the `[ALERT …]` header:
 >
